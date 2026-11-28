@@ -70,7 +70,6 @@ rm -f "$OUT/${AICHAT_TARBALL}" "$OUT/aichat"
 test -x config/includes.chroot/usr/local/bin/aichat
 install -D -m 644 "$ROOT/aichat-config.yaml" config/includes.chroot/usr/local/share/xorriso/aichat/config.yaml
 install -D -m 755 "$ROOT/xorriso-aichat.sh" config/includes.chroot/usr/local/bin/xorriso-aichat
-  usr/local/bin/ia-setup \
 install -D -m 755 "$ROOT/xorriso-aichat.sh" config/includes.chroot/usr/local/bin/ia
 install -D -m 755 "$ROOT/ia-setup.sh" config/includes.chroot/usr/local/bin/ia-setup
 install -m 755 "$ROOT/025-xorriso-brand.hook.chroot" "$HOOK_DEST/025-xorriso-brand.hook.chroot"
