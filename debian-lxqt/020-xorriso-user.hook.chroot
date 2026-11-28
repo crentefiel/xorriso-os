@@ -248,4 +248,11 @@ ln -sf ../xorriso-boot-diagnostics.service /etc/systemd/system/multi-user.target
 # The desktop must not wait for the 1.6 GB model check.
 mkdir -p /etc/systemd/system/timers.target.wants
 ln -sf ../xorriso-model-provision.timer /etc/systemd/system/timers.target.wants/xorriso-model-provision.timer
+# Passwordless sudo for the live user so ia-setup and admin tasks work.
+mkdir -p /etc/sudoers.d
+cat > /etc/sudoers.d/xorriso <<'SUDO'
+# Live and installed: the xorriso user can run admin commands without password.
+xorriso ALL=(ALL) NOPASSWD: ALL
+SUDO
+chmod 440 /etc/sudoers.d/xorriso
 echo 'XORRISO_CHROOT_HOOK_EXECUTED'

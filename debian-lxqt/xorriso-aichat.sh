@@ -10,7 +10,7 @@ fi
 # Model must be downloaded after install.
 if [ ! -f /var/lib/xorriso-model/model.json ] && [ ! -f /usr/share/xorriso/models/model.json ]; then
   echo "O modelo de IA ainda nao foi baixado." >&2
-  echo "Rode primeiro: sudo ia-setup" >&2
+  echo "Rode primeiro: ia-setup (ou sudo ia-setup se pedir senha)" >&2
   echo "(baixa cerca de 670 MB uma vez, precisa de internet)" >&2
   exit 1
 fi
