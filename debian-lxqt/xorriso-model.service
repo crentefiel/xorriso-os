@@ -1,7 +1,6 @@
 [Unit]
 Description=xorriso - MiniCPM-V 4.7 1B local localhost:8080
-ConditionPathExists=|/usr/share/xorriso/models/model.json
-ConditionPathExists=|/var/lib/xorriso-model/model.json
+ConditionPathExists=/var/lib/xorriso-model/model.json
 After=local-fs.target
 
 [Service]

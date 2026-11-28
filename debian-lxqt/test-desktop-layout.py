@@ -59,11 +59,10 @@ assert "mmproj-model-f16-4x.gguf" in model_provision
 assert "f18f594747e5317ab490cff9c06339c9cfb89acbe2f02ebc48a4e167bc23576d" in model_provision
 assert "sha256_file" in model_provision and "verified_local_install" in model_provision
 assert "ConditionKernelCommandLine=!boot=live" not in model_svc + provision_svc
-assert "/usr/share/xorriso/models/model.json" in model_svc
-assert "--bundle config/includes.chroot/usr/share/xorriso/models" in build
-assert "network-online.target" not in provision_svc
+assert "/var/lib/xorriso-model/model.json" in model_svc
+assert "ia-setup" in build
 assert "Restart=on-failure" in provision_svc
-assert "OnSuccess=xorriso-model.service" in provision_svc
+assert "network-online.target" in provision_svc
 assert "User=xorriso-model" in model_svc and "User=xorriso-model" in provision_svc
 assert "127.0.0.1" in model_server and '"8080"' in model_server
 assert "openbmb/MiniCPM-V-4.7-1B-gguf" in model_server

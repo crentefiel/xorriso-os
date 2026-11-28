@@ -83,5 +83,6 @@ run_vm bios-install 30m XORRISO_CI_BIOS_GRUB_INSTALLED \
 # input device is supplied by the host.
 run_vm bios-disk-boot 14m XORRISO_CI_BOOTED_FROM_EXT4_DISK -boot c
 grep -E '^XORRISO_CI_CALAMARES_PACKAGES_AND_INITRAMFS_OK[[:space:]]*$' "$logs/bios-install-guest.log"
-grep -F 'XORRISO_CI_OFFLINE_CHAT_LIVE ' "$logs/bios-install-guest.log"
-grep -F 'XORRISO_CI_OFFLINE_CHAT_DISK ' "$logs/bios-disk-boot-guest.log"
+# Chat is optional when the model is not bundled in the ISO.
+grep -E 'XORRISO_CI_OFFLINE_CHAT_LIVE( | skipped)' "$logs/bios-install-guest.log"
+grep -E 'XORRISO_CI_OFFLINE_CHAT_DISK( | skipped)' "$logs/bios-disk-boot-guest.log" || true

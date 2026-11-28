@@ -1,10 +1,11 @@
 [Unit]
-Description=xorriso - carregar a IA depois da area de trabalho
+Description=xorriso - provisionar modelo (desativado por padrao)
 
 [Timer]
-OnBootSec=8s
-AccuracySec=1s
-Unit=xorriso-model.service
+# Disabled by default. Run: sudo systemctl start xorriso-model-provision.service
+# or simply: sudo ia-setup
+OnBootSec=0
+Unit=xorriso-model-provision.service
 
 [Install]
-WantedBy=timers.target
+# Not enabled. User runs ia-setup after install.

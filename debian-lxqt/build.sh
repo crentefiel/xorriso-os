@@ -70,7 +70,9 @@ rm -f "$OUT/${AICHAT_TARBALL}" "$OUT/aichat"
 test -x config/includes.chroot/usr/local/bin/aichat
 install -D -m 644 "$ROOT/aichat-config.yaml" config/includes.chroot/usr/local/share/xorriso/aichat/config.yaml
 install -D -m 755 "$ROOT/xorriso-aichat.sh" config/includes.chroot/usr/local/bin/xorriso-aichat
+  usr/local/bin/ia-setup \
 install -D -m 755 "$ROOT/xorriso-aichat.sh" config/includes.chroot/usr/local/bin/ia
+install -D -m 755 "$ROOT/ia-setup.sh" config/includes.chroot/usr/local/bin/ia-setup
 install -m 755 "$ROOT/025-xorriso-brand.hook.chroot" "$HOOK_DEST/025-xorriso-brand.hook.chroot"
 install -D -m 644 "$ROOT/branding/logo.png" config/includes.chroot/usr/share/xorriso/logo.png
 install -D -m 644 "$ROOT/branding/wallpaper.png" config/includes.chroot/usr/share/xorriso/wallpaper.png
@@ -106,7 +108,6 @@ test -x "$ROOT/runtime-dist/llama-server" || {
   echo 'MiniCPM runtime missing. Build first: bash debian-lxqt/build-llama-runtime.sh' >&2; exit 8;
 }
 install -m 755 "$ROOT/runtime-dist/llama-server" config/includes.chroot/opt/xorriso/llama-server
-python3 "$ROOT/xorriso-model-provision.py" --bundle config/includes.chroot/usr/share/xorriso/models
 install -m 755 "$ROOT/xorriso-install-mode.sh" config/includes.chroot/usr/local/libexec/xorriso/install-mode.sh
 install -m 644 "$ROOT/live-calamares.rules" config/includes.chroot/usr/local/share/xorriso/live-calamares.rules
 install -m 644 "$ROOT/xorriso-install-mode.service" config/includes.chroot/etc/systemd/system/xorriso-install-mode.service
@@ -186,6 +187,7 @@ for expected in \
   usr/local/bin/npm \
   usr/local/bin/aichat \
   usr/local/bin/xorriso-aichat \
+  usr/local/bin/ia-setup \
   usr/local/share/xorriso/aichat/config.yaml \
   usr/local/bin/xorriso-install \
   usr/local/libexec/xorriso/calamares-root \
@@ -195,8 +197,6 @@ for expected in \
   usr/local/libexec/xorriso/model-provision.py \
   usr/local/libexec/xorriso/run-model.py \
   opt/xorriso/llama-server \
-  usr/share/xorriso/models/model.json \
-  usr/share/xorriso/models/LICENSE \
   usr/lib/sysusers.d/xorriso-model.conf \
   etc/systemd/system/xorriso-model-provision.service \
   etc/systemd/system/xorriso-model-provision.timer \
@@ -227,14 +227,6 @@ fi
 if ! unsquashfs -cat "$SQUASHFS" usr/share/calamares/helpers/calamares-sources-media | cmp - "$ROOT/calamares-sources-media.sh"; then
   echo 'Incorrect Calamares media helper in the final ISO' >&2; exit 6
 fi
-model_path=usr/share/xorriso/models/MiniCPM-V-4_7-1B-Q4_K_M.gguf
-projector_path=usr/share/xorriso/models/mmproj-model-f16-4x.gguf
-for bundled in "$model_path" "$projector_path"; do
-  if ! unsquashfs -cat "$SQUASHFS" "$bundled" | cmp - "config/includes.chroot/$bundled"; then
-    echo 'Bundled GGUF differs from the verified download' >&2; exit 6
-  fi
-done
-echo "PASS: ISO SquashFS contains the verified MiniCPM-V 4.7 1B."
 printf '%s\\n' 'PASS: xorriso desktop customization verified in ISO SquashFS.'
 # Validate actual installed Debian packages, not just package-list intentions.
 # A missing theme or a recursive Plasma dependency is a failed minimal image.
