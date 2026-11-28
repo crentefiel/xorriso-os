@@ -245,7 +245,7 @@ mkdir -p /etc/systemd/system/multi-user.target.wants
 ln -sf ../xorriso-boot-diagnostics.service /etc/systemd/system/multi-user.target.wants/xorriso-boot-diagnostics.service
 # The Live and installed systems read the same bundled model from /usr/share.
 # No external volume or network is needed for local inference.
-mkdir -p /etc/systemd/system/multi-user.target.wants
-ln -sf ../xorriso-model-provision.service /etc/systemd/system/multi-user.target.wants/xorriso-model-provision.service
-ln -sf ../xorriso-model.service /etc/systemd/system/multi-user.target.wants/xorriso-model.service
+# The desktop must not wait for the 1.6 GB model check.
+mkdir -p /etc/systemd/system/timers.target.wants
+ln -sf ../xorriso-model-provision.timer /etc/systemd/system/timers.target.wants/xorriso-model-provision.timer
 echo 'XORRISO_CHROOT_HOOK_EXECUTED'

@@ -98,6 +98,7 @@ install -m 755 "$ROOT/start-model.sh" config/includes.chroot/usr/local/libexec/x
 install -m 755 "$ROOT/xorriso-run-model.py" config/includes.chroot/usr/local/libexec/xorriso/run-model.py
 install -m 755 "$ROOT/xorriso-model-provision.py" config/includes.chroot/usr/local/libexec/xorriso/model-provision.py
 install -m 644 "$ROOT/xorriso-model-provision.service" config/includes.chroot/etc/systemd/system/xorriso-model-provision.service
+install -m 644 "$ROOT/xorriso-model-provision.timer" config/includes.chroot/etc/systemd/system/xorriso-model-provision.timer
 mkdir -p config/includes.chroot/usr/lib/sysusers.d config/includes.chroot/opt/xorriso
 install -m 644 "$ROOT/xorriso-model-sysusers.conf" config/includes.chroot/usr/lib/sysusers.d/xorriso-model.conf
 # llama-server must actually be in the ISO: source built at pinned revision by CI.
@@ -198,6 +199,7 @@ for expected in \
   usr/share/xorriso/models/LICENSE \
   usr/lib/sysusers.d/xorriso-model.conf \
   etc/systemd/system/xorriso-model-provision.service \
+  etc/systemd/system/xorriso-model-provision.timer \
   usr/local/share/xorriso/live-calamares.rules \
   etc/systemd/system/xorriso-install-mode.service \
   etc/calamares/settings.conf \

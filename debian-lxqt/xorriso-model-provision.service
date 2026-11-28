@@ -1,6 +1,6 @@
 [Unit]
 Description=xorriso - verificar MiniCPM-V 4.7 1B incluído na ISO
-After=systemd-sysusers.service
+After=display-manager.service systemd-sysusers.service
 StartLimitIntervalSec=0
 OnSuccess=xorriso-model.service
 
@@ -28,5 +28,3 @@ CapabilityBoundingSet=
 AmbientCapabilities=
 RestrictNamespaces=yes
 
-[Install]
-WantedBy=multi-user.target

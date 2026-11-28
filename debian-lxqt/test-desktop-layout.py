@@ -72,7 +72,8 @@ assert "MiniCPM" in model_provision and "MiniCPM" in model_server
 assert "LFM2.5" not in model_provision and "LFM2.5" not in model_server
 assert "XORRISO_DATA" not in model_provision and "XORRISO_RUNTIME" not in model_provision
 assert "xorriso-volumes.service /etc/systemd/system/multi-user.target.wants" not in hook
-assert "xorriso-model-provision.service /etc/systemd/system/multi-user.target.wants" in hook
+assert "xorriso-model-provision.timer /etc/systemd/system/timers.target.wants" in hook
+assert "xorriso-model-provision.service /etc/systemd/system/multi-user.target.wants" not in hook
 assert "opt/xorriso/llama-server" in build
 assert "model-provision.py" in build and "run-model.py" in build
 assert "xorriso-model.conf" in build and "xorriso-model-provision.service" in build

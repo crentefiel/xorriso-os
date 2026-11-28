@@ -31,6 +31,3 @@ MemoryDenyWriteExecute=no
 RestrictAddressFamilies=AF_UNIX AF_INET
 IPAddressDeny=any
 IPAddressAllow=localhost
-
-[Install]
-WantedBy=multi-user.target

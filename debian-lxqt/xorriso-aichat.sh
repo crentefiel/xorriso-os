@@ -7,7 +7,7 @@ if [ ! -f "$cfg/config.yaml" ]; then
   cp /usr/local/share/xorriso/aichat/config.yaml "$cfg/config.yaml"
 fi
 i=0
-while [ "$i" -lt 90 ]; do
+while [ "$i" -lt 240 ]; do
   if curl -sf --max-time 2 http://127.0.0.1:8080/v1/models >/dev/null 2>&1; then
     break
   fi
