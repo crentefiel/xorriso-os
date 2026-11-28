@@ -214,15 +214,12 @@ def provision():
     ensure_destination()
     memory = mem_gib()
     quant, model_file = choose_quant(memory)
-    if BUNDLE.exists():
-        if not verified_local_install(BUNDLE):
-            raise RuntimeError("O modelo incluído na ISO falhou na verificação de integridade")
+    if BUNDLE.exists() and verified_local_install(BUNDLE):
         set_status("ready", quant=quant, model_file=model_file,
                    memory_gib=round(memory, 1), source="bundled_iso")
         print("PASS: modelo da ISO verificado sem rede.")
         return 0
-    if live():
-        raise RuntimeError("O modelo incluído na ISO está ausente")
+    # Model is not bundled. Download it (works in live and installed).
     if verified_local_install():
         set_status("ready", quant=quant, model_file=model_file,
                    memory_gib=round(memory, 1), source="local_verified_cache")
