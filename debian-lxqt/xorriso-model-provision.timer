@@ -2,9 +2,9 @@
 Description=xorriso - carregar a IA depois da area de trabalho
 
 [Timer]
-OnBootSec=20s
+OnBootSec=8s
 AccuracySec=1s
-Unit=xorriso-model-provision.service
+Unit=xorriso-model.service
 
 [Install]
 WantedBy=timers.target

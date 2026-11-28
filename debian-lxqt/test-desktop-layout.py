@@ -67,7 +67,8 @@ assert "OnSuccess=xorriso-model.service" in provision_svc
 assert "User=xorriso-model" in model_svc and "User=xorriso-model" in provision_svc
 assert "127.0.0.1" in model_server and '"8080"' in model_server
 assert "openbmb/MiniCPM-V-4.7-1B-gguf" in model_server
-assert "--mmproj" in model_server
+assert "--port" in model_server and '"8080"' in model_server
+assert "--mmproj" not in model_server
 assert "MiniCPM" in model_provision and "MiniCPM" in model_server
 assert "LFM2.5" not in model_provision and "LFM2.5" not in model_server
 assert "XORRISO_DATA" not in model_provision and "XORRISO_RUNTIME" not in model_provision

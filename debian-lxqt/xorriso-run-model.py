@@ -28,11 +28,11 @@ def select_files(info, root=None):
         raise ValueError("Repositorio/revisao de modelo nao autorizados")
     if info.get("quant")!="Q4_K_M" or not isinstance(info.get("files"),dict):
         raise ValueError("Quantizacao/manifesto nao autorizados")
-    if set(info["files"])!={MODEL_FILE, PROJECTOR}:
-        raise ValueError("O MiniCPM precisa do GGUF oficial e do projetor 4x")
+    if MODEL_FILE not in info["files"]:
+        raise ValueError("O MiniCPM precisa do GGUF oficial")
     base=ROOT if root is None else root
     paths=[]
-    for name, pin in ((MODEL_FILE, PINNED_SHA), (PROJECTOR, PROJECTOR_SHA)):
+    for name, pin in ((MODEL_FILE, PINNED_SHA),):
         spec=info["files"][name]
         path=base/name
         if (path.is_symlink() or not path.is_file() or
@@ -59,12 +59,14 @@ def main():
     manifest=root/"model.json"
     if manifest.is_symlink() or not manifest.is_file():
         raise RuntimeError("Manifesto local do MiniCPM-V 4.7 1B ausente")
-    model, projector=select_files(json.loads(manifest.read_text(encoding="utf-8")), root)
+    model, =select_files(json.loads(manifest.read_text(encoding="utf-8")), root)
     threads = thread_count()
+    # Text chat only. The vision projector is optional and not loaded:
+    # it adds ~900 MB and delays the first reply on CPU.
     # --jinja applies the chat template stored in the GGUF. The root file
     # keeps thinking disabled, so the reply stays in message.content.
+    # --port 8080 pins the old default; llama.cpp 0.7+ uses 9931 otherwise.
     os.execv(str(BINARY),[str(BINARY),"-m",str(model),
-              "--mmproj",str(projector),
               "--host","127.0.0.1","--port","8080",
               "--alias","MiniCPM-V-4.7-1B","--ctx-size","2048",
               "-t",threads,"-ngl","0","-n","160",

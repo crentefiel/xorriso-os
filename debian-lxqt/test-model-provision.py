@@ -49,7 +49,7 @@ def main():
                   "files":{download.MODEL_FILE:file_spec, download.PROJECTOR:file_spec}}
         download.write_json(download.MANIFEST,manifest)
         assert download.verified_local_install()
-        assert runtime.select_files(manifest)==(root/download.MODEL_FILE, root/download.PROJECTOR)
+        assert runtime.select_files(manifest)==(root/download.MODEL_FILE,)
         with patch.object(download,"live",return_value=False), \
              patch.object(download,"mem_gib",return_value=4.0), \
              patch.object(download,"official_files",side_effect=AssertionError("internet")):
@@ -65,8 +65,7 @@ def main():
                  patch.object(download,"official_files",side_effect=AssertionError("internet")):
                 assert download.provision()==0
             assert json.loads(download.STATUS.read_text())["source"]=="bundled_iso"
-            assert runtime.select_files(manifest, download.BUNDLE)==(
-                download.BUNDLE/download.MODEL_FILE, download.BUNDLE/download.PROJECTOR)
+            assert runtime.select_files(manifest, download.BUNDLE)==(download.BUNDLE/download.MODEL_FILE,)
         (download.BUNDLE/download.MODEL_FILE).write_bytes(b"damaged")
         with patch.object(download,"mem_gib",return_value=4.0), \
              patch.object(download,"official_files",side_effect=AssertionError("internet")):
@@ -101,7 +100,8 @@ def main():
         assert revision==download.REVISION
         assert files[download.MODEL_FILE]["sha256"]==download.PINNED_SHA
         assert files[download.PROJECTOR]["sha256"]==download.PROJECTOR_SHA
-    assert "--mmproj" in (BASE/"xorriso-run-model.py").read_text()
+    assert "--port" in (BASE/"xorriso-run-model.py").read_text() and '"8080"' in (BASE/"xorriso-run-model.py").read_text()
+    assert "--mmproj" not in (BASE/"xorriso-run-model.py").read_text()
     print("PASS: MiniCPM-V 4.7 1B SHA256, offline reuse, RAM and projector")
 
 if __name__=="__main__":
