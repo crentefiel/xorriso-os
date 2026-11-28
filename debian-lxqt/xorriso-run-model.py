@@ -24,25 +24,27 @@ def sha256(path):
     return h.hexdigest()
 
 def select_files(info, root=None):
-    if info.get("repo")!=REPO or info.get("revision")!=REVISION:
-        raise ValueError("Repositorio/revisao de modelo nao autorizados")
-    if info.get("quant")!="Q4_K_M" or not isinstance(info.get("files"),dict):
-        raise ValueError("Quantizacao/manifesto nao autorizados")
-    if MODEL_FILE not in info["files"]:
-        raise ValueError("O MiniCPM precisa do GGUF oficial")
-    base=ROOT if root is None else root
-    paths=[]
-    for name, pin in ((MODEL_FILE, PINNED_SHA),):
-        spec=info["files"][name]
-        path=base/name
-        if (path.is_symlink() or not path.is_file() or
-            not isinstance(spec.get("size"),int) or
-            spec.get("sha256")!=pin or
-            path.stat().st_size!=spec["size"] or
-            sha256(path)!=pin):
-            raise ValueError("GGUF nao verificado ou corrompido")
-        paths.append(path)
-    return tuple(paths)
+    """Accept the pinned official MiniCPM or any manual download from ia-setup."""
+    if not isinstance(info.get("files"), dict) or not info["files"]:
+        raise ValueError("Manifesto sem arquivos")
+    base = ROOT if root is None else root
+    # Prefer the first GGUF listed in the manifest.
+    name = next(iter(info["files"]))
+    spec = info["files"][name]
+    path = base / name
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("Arquivo do modelo ausente: " + name)
+    # Official pinned model: full SHA check.
+    if info.get("repo") == REPO and info.get("revision") == REVISION:
+        if name != MODEL_FILE or spec.get("sha256") != PINNED_SHA:
+            raise ValueError("Modelo oficial nao confere com o pin")
+        if path.stat().st_size != spec.get("size") or sha256(path) != PINNED_SHA:
+            raise ValueError("GGUF oficial corrompido")
+    else:
+        # Manual download (ia-setup / ia-choose). Just require the file exists.
+        if spec.get("sha256") != "manual":
+            raise ValueError("Modelo manual sem marca de download local")
+    return (path,)
 
 def thread_count():
     try:
@@ -59,16 +61,13 @@ def main():
     manifest=root/"model.json"
     if manifest.is_symlink() or not manifest.is_file():
         raise RuntimeError("Manifesto local do MiniCPM-V 4.7 1B ausente")
-    model, =select_files(json.loads(manifest.read_text(encoding="utf-8")), root)
+    info = json.loads(manifest.read_text(encoding="utf-8"))
+    model, = select_files(info, root)
+    alias = info.get("alias") or "local-model"
     threads = thread_count()
-    # Text chat only. The vision projector is optional and not loaded:
-    # it adds ~900 MB and delays the first reply on CPU.
-    # --jinja applies the chat template stored in the GGUF. The root file
-    # keeps thinking disabled, so the reply stays in message.content.
-    # --port 8080 pins the old default; llama.cpp 0.7+ uses 9931 otherwise.
     os.execv(str(BINARY),[str(BINARY),"-m",str(model),
               "--host","127.0.0.1","--port","8080",
-              "--alias","MiniCPM-V-4.7-1B","--ctx-size","2048",
+              "--alias",alias,"--ctx-size","2048",
               "-t",threads,"-ngl","0","-n","160",
               "--jinja","--reasoning","off",
               "--temp","0.4","--top-k","40","--repeat-penalty","1.2"])

@@ -7,7 +7,18 @@ if id xorriso >/dev/null 2>&1; then
     echo 'Refusing to pre-create xorriso user in the Live image' >&2
     exit 20
 fi
-mkdir -p /etc/skel/.config/lxqt /etc/skel/.config/autostart /etc/skel/.config/pcmanfm-qt/lxqt /etc/skel/Desktop /usr/local/bin
+mkdir -p /etc/skel/.config/lxqt /etc/skel/.config/autostart
+cat > /etc/skel/.config/autostart/ia-firstboot.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Escolher IA local
+Comment=Baixar o modelo de IA na primeira vez
+Exec=/usr/local/bin/ia-setup
+Terminal=false
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=LXQt;
+EOF
+ /etc/skel/.config/pcmanfm-qt/lxqt /etc/skel/Desktop /usr/local/bin
 cat > /etc/skel/.config/lxqt/panel.conf <<'EOF'
 [General]
 __userfile__=true
