@@ -16,15 +16,17 @@ fi
 
 echo "Carregando a IA local. A primeira vez pode levar 1 a 2 minutos."
 
-# Try to start via systemd (may ask password). If that fails, start directly.
+# Start the server. Prefer systemd; fall back to direct start.
 if ! curl -sf --max-time 1 http://127.0.0.1:8080/v1/models >/dev/null 2>&1; then
   systemctl start --no-block xorriso-model.service >/dev/null 2>&1 || true
-  # Give it a moment; if still down, start the server ourselves in background.
-  sleep 2
+  sleep 3
   if ! curl -sf --max-time 1 http://127.0.0.1:8080/v1/models >/dev/null 2>&1; then
+    echo "Servico nao subiu. Iniciando o servidor direto..."
     if [ -x /opt/xorriso/llama-server ] && [ -r /var/lib/xorriso-model/model.json ]; then
-      # Start directly as current user (model file must be readable).
       nohup /usr/bin/python3 /usr/local/libexec/xorriso/run-model.py >/tmp/xorriso-model.log 2>&1 &
+      echo "Servidor iniciado em segundo plano. Log: /tmp/xorriso-model.log"
+    else
+      echo "Nao consegui iniciar o servidor. Verifique /var/lib/xorriso-model/" >&2
     fi
   fi
 fi

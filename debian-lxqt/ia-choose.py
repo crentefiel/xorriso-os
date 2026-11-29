@@ -117,7 +117,14 @@ def download(key):
     (ROOT / "model.json").chmod(0o644)
     try:
         ROOT.chmod(0o755)
-    except OSError:
+        # Give the model service user ownership so systemd can read it.
+        import pwd, grp
+        uid = pwd.getpwnam("xorriso-model").pw_uid
+        gid = grp.getgrnam("xorriso-model").gr_gid
+        os.chown(ROOT, uid, gid)
+        os.chown(dest, uid, gid)
+        os.chown(ROOT / "model.json", uid, gid)
+    except (KeyError, OSError):
         pass
     print(f"Modelo instalado em {dest}")
     return True

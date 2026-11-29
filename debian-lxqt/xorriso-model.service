@@ -18,6 +18,7 @@ CapabilityBoundingSet=
 AmbientCapabilities=
 PrivateDevices=yes
 ProtectSystem=strict
+ReadOnlyPaths=/var/lib/xorriso-model
 ProtectHome=yes
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
