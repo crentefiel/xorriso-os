@@ -88,8 +88,16 @@ def download(key):
     print(f"Baixando {info['name']}...")
     print(f"URL: {info['url']}")
     tmp = dest.with_suffix(".part")
+    def progress(block, block_size, total):
+        if total > 0:
+            done = min(block * block_size, total)
+            pct = done * 100 // total
+            mb = done / (1024 * 1024)
+            total_mb = total / (1024 * 1024)
+            print(f"\r  {pct:3d}%  {mb:.1f} / {total_mb:.1f} MB", end="", flush=True)
     try:
-        urllib.request.urlretrieve(info["url"], tmp)
+        urllib.request.urlretrieve(info["url"], tmp, reporthook=progress)
+        print()
         tmp.replace(dest)
     except Exception as exc:
         print(f"Falha no download: {exc}", file=sys.stderr)
@@ -104,6 +112,13 @@ def download(key):
         "files": {info["file"]: {"size": dest.stat().st_size, "sha256": "manual"}},
     }
     (ROOT / "model.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    # Make readable by the desktop user so ia can start the server directly.
+    dest.chmod(0o644)
+    (ROOT / "model.json").chmod(0o644)
+    try:
+        ROOT.chmod(0o755)
+    except OSError:
+        pass
     print(f"Modelo instalado em {dest}")
     return True
 
