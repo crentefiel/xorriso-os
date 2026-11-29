@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Escolher IA local
+Comment=Baixar o modelo de IA na primeira vez
+Exec=/usr/local/bin/ia-setup
+Terminal=false
+X-GNOME-Autostart-enabled=true

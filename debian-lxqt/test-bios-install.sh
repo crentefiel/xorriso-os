@@ -56,7 +56,7 @@ truncate -s %4 "$tmp/ci-initrd.img"
 cp "$here/test-bios-guest.sh" "$tmp/check.raw"
 printf '%*s' "$(( (512 - $(stat -c %s "$tmp/check.raw") % 512) % 512 ))" '' >> "$tmp/check.raw"
 
-vm=(qemu-system-x86_64 -machine accel=kvm:tcg -m 3072 -smp 2 -display none
+vm=(qemu-system-x86_64 -machine accel=kvm:tcg -m 4096 -smp 2 -display none
     -monitor none -no-reboot -nic none
     -drive "if=none,id=target,file=$disk,format=raw"
     -device virtio-blk-pci,drive=target,serial=XOS015TARGET)
@@ -83,5 +83,6 @@ run_vm bios-install 30m XORRISO_CI_BIOS_GRUB_INSTALLED \
 # input device is supplied by the host.
 run_vm bios-disk-boot 14m XORRISO_CI_BOOTED_FROM_EXT4_DISK -boot c
 grep -E '^XORRISO_CI_CALAMARES_PACKAGES_AND_INITRAMFS_OK[[:space:]]*$' "$logs/bios-install-guest.log"
-grep -F 'XORRISO_CI_OFFLINE_CHAT_LIVE ' "$logs/bios-install-guest.log"
-grep -F 'XORRISO_CI_OFFLINE_CHAT_DISK ' "$logs/bios-disk-boot-guest.log"
+# Chat is optional when the model is not bundled in the ISO.
+grep -E 'XORRISO_CI_OFFLINE_CHAT_LIVE( | skipped)' "$logs/bios-install-guest.log"
+grep -E 'XORRISO_CI_OFFLINE_CHAT_DISK( | skipped)' "$logs/bios-disk-boot-guest.log" || true

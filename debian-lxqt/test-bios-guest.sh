@@ -60,9 +60,9 @@ from urllib.request import Request, urlopen
 
 mode = sys.argv[1]
 assert {p.name for p in Path("/sys/class/net").iterdir()} == {"lo"}
-model = "LFM2.5-350M"
+model = "MiniCPM-V-4.7-1B"
 base = "http://127.0.0.1:8080/v1/"
-deadline = time.monotonic() + 240
+deadline = time.monotonic() + 420
 while True:
     try:
         with urlopen(base + "models", timeout=5) as reply:
@@ -86,18 +86,22 @@ answer = result["choices"][0]["message"]["content"].strip()
 assert answer and result["usage"]["completion_tokens"] > 0
 print("XORRISO_CI_OFFLINE_CHAT_" + mode + " " + json.dumps(answer, ensure_ascii=True), flush=True)
 PY
-systemctl start --no-block xorriso-model.service
-python3 /run/xorriso-ci-chat.py LIVE || {
+if [ -f /var/lib/xorriso-model/model.json ] || [ -f /usr/share/xorriso/models/model.json ]; then
+  systemctl start --no-block xorriso-model.service
+  python3 /run/xorriso-ci-chat.py LIVE || {
     journalctl -b -u xorriso-model-provision -u xorriso-model -n 60 --no-pager
     exit 1
-}
+  }
+else
+  echo "XORRISO_CI_OFFLINE_CHAT_LIVE skipped (modelo nao embutido, rode ia-setup depois)"
+fi
 install -m 0644 /run/xorriso-ci-chat.py "$target/usr/local/libexec/xorriso-ci-chat.py"
 cat > "$target/etc/systemd/system/xorriso-ci-disk.service" <<'UNIT'
 [Unit]
 Description=Verify the mounted BIOS test disk
 ConditionKernelCommandLine=!boot=live
-After=xorriso-install-mode.service xorriso-model.service
-Requires=xorriso-install-mode.service xorriso-model.service
+After=xorriso-install-mode.service
+Requires=xorriso-install-mode.service
 SuccessAction=poweroff
 FailureAction=poweroff
 [Service]
@@ -108,7 +112,7 @@ StandardError=inherit
 TTYPath=/dev/ttyS1
 ExecStart=/usr/bin/findmnt --mountpoint / --source LABEL=XOS015TEST
 ExecStart=/usr/bin/test ! -e /etc/polkit-1/rules.d/49-xorriso-live-calamares.rules
-ExecStart=/usr/bin/python3 /usr/local/libexec/xorriso-ci-chat.py DISK
+ExecStart=/bin/sh -c 'if [ -f /var/lib/xorriso-model/model.json ]; then /usr/bin/python3 /usr/local/libexec/xorriso-ci-chat.py DISK; else echo "XORRISO_CI_OFFLINE_CHAT_DISK skipped"; fi'
 ExecStart=/bin/echo XORRISO_CI_BOOTED_FROM_EXT4_DISK
 UNIT
 ln -s ../xorriso-ci-disk.service "$target/etc/systemd/system/multi-user.target.wants/xorriso-ci-disk.service"

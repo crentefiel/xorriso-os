@@ -1,0 +1,14 @@
+# Default config. The ia command overwrites this with the user's API settings.
+model: custom:local
+temperature: 0.4
+stream: true
+save: false
+function_calling: false
+clients:
+  - type: openai-compatible
+    name: custom
+    api_base: http://127.0.0.1:8080/v1
+    api_key: local
+    models:
+      - name: local
+        max_input_tokens: 2048

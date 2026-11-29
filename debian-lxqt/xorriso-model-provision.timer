@@ -1,0 +1,11 @@
+[Unit]
+Description=xorriso - provisionar modelo (desativado por padrao)
+
+[Timer]
+# Disabled by default. Run: sudo systemctl start xorriso-model-provision.service
+# or simply: sudo ia-setup
+OnBootSec=0
+Unit=xorriso-model-provision.service
+
+[Install]
+# Not enabled. User runs ia-setup after install.
