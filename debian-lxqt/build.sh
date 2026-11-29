@@ -72,6 +72,7 @@ install -D -m 644 "$ROOT/aichat-config.yaml" config/includes.chroot/usr/local/sh
 install -D -m 755 "$ROOT/xorriso-aichat.sh" config/includes.chroot/usr/local/bin/xorriso-aichat
 install -D -m 755 "$ROOT/xorriso-aichat.sh" config/includes.chroot/usr/local/bin/ia
 install -D -m 755 "$ROOT/ia-setup.sh" config/includes.chroot/usr/local/bin/ia-setup
+install -D -m 755 "$ROOT/ia-config.sh" config/includes.chroot/usr/local/bin/ia-config
 install -D -m 755 "$ROOT/ia-choose.py" config/includes.chroot/usr/local/libexec/xorriso/ia-choose.py
 install -D -m 644 "$ROOT/49-xorriso-model.rules" config/includes.chroot/etc/polkit-1/rules.d/49-xorriso-model.rules
 install -m 755 "$ROOT/025-xorriso-brand.hook.chroot" "$HOOK_DEST/025-xorriso-brand.hook.chroot"
