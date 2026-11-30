@@ -1,0 +1,56 @@
+#!/bin/sh
+# Install OpenCode v2 and expose it as the 'xorriso' AI terminal.
+set -eu
+
+# Download official OpenCode v2 Linux x64 binary during image build.
+# The installer script puts the binary in ~/.opencode/bin; we install system-wide instead.
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+
+cd "$TMP"
+curl -fsSL -o opencode.tar.gz "https://github.com/anomalyco/opencode/releases/latest/download/opencode-linux-x64.tar.gz" || \
+  curl -fsSL -o opencode.tar.gz "https://opencode.ai/v2/download/linux-x64" || {
+  echo "Failed to download OpenCode binary" >&2
+  exit 1
+}
+
+# Try common archive layouts
+if tar -tzf opencode.tar.gz >/dev/null 2>&1; then
+  tar -xzf opencode.tar.gz
+  BIN=$(find . -type f -name 'opencode' -o -name 'opencode-linux-x64' | head -1)
+else
+  # raw binary fallback
+  BIN=opencode.tar.gz
+  mv opencode.tar.gz opencode
+fi
+
+if [ -z "${BIN:-}" ] || [ ! -f "$BIN" ]; then
+  echo "OpenCode binary not found in download" >&2
+  exit 1
+fi
+
+install -m 755 "$BIN" /usr/local/bin/opencode
+
+# Wrapper so the user sees and types 'xorriso'
+cat > /usr/local/bin/xorriso << 'EOF'
+#!/bin/sh
+exec /usr/local/bin/opencode "$@"
+EOF
+chmod 755 /usr/local/bin/xorriso
+
+# Desktop entry so it appears in the menu and can be autostarted
+mkdir -p /usr/share/applications /etc/skel/Desktop
+cat > /usr/share/applications/xorriso.desktop << 'EOF'
+[Desktop Entry]
+Name=xorriso
+Comment=Terminal de IA
+Exec=xorriso
+Icon=utilities-terminal
+Terminal=true
+Type=Application
+Categories=System;TerminalEmulator;
+EOF
+cp /usr/share/applications/xorriso.desktop /etc/skel/Desktop/
+chmod 755 /etc/skel/Desktop/xorriso.desktop
+
+echo "OpenCode installed as /usr/local/bin/opencode and exposed as 'xorriso'"
