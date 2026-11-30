@@ -1,0 +1,44 @@
+#!/bin/sh
+# Install OpenCode v2 and expose it as the 'xorriso' AI terminal.
+set -eu
+
+# Official installer puts the binary in ~/.opencode/bin for the root user during build.
+# We run it and then move the binary system-wide.
+export HOME=/root
+curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path || {
+  echo "OpenCode official installer failed" >&2
+  exit 1
+}
+
+# Find the binary the installer just placed
+BIN=$(find /root/.opencode/bin -type f -name 'opencode' 2>/dev/null | head -1)
+if [ -z "$BIN" ] || [ ! -f "$BIN" ]; then
+  echo "OpenCode binary not found after install" >&2
+  exit 1
+fi
+
+install -m 755 "$BIN" /usr/local/bin/opencode
+
+# Wrapper so the user types 'xorriso'
+cat > /usr/local/bin/xorriso << 'EOF'
+#!/bin/sh
+exec /usr/local/bin/opencode "$@"
+EOF
+chmod 755 /usr/local/bin/xorriso
+
+# Desktop entry
+mkdir -p /usr/share/applications /etc/skel/Desktop
+cat > /usr/share/applications/xorriso.desktop << 'EOF'
+[Desktop Entry]
+Name=xorriso
+Comment=Terminal de IA
+Exec=xorriso
+Icon=utilities-terminal
+Terminal=true
+Type=Application
+Categories=System;TerminalEmulator;
+EOF
+cp /usr/share/applications/xorriso.desktop /etc/skel/Desktop/
+chmod 755 /etc/skel/Desktop/xorriso.desktop
+
+echo "OpenCode installed as /usr/local/bin/opencode and exposed as 'xorriso'"
