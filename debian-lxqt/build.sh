@@ -24,6 +24,7 @@ printf '%s\n' 'deb http://security.debian.org/debian-security trixie-security ma
 cp "$ROOT/package-list.chroot" config/package-lists/xorriso.list.chroot
 cp "$ROOT/10-xorriso-autologin.conf" config/includes.chroot/etc/sddm.conf.d/10-xorriso-autologin.conf
 cp "$ROOT/020-xorriso-user.hook.chroot" config/hooks/normal/020-xorriso-user.hook.chroot
+cp "$ROOT/030-install-opencode.hook.chroot" config/hooks/normal/030-install-opencode.hook.chroot
 cp "$ROOT/README.md" config/includes.chroot/usr/local/share/xorriso/MIGRATION.md
 mkdir -p config/includes.chroot/usr/local/bin
 install -m 755 "$ROOT/xorriso-ui.py" config/includes.chroot/usr/local/bin/xorriso-ui.py
@@ -35,6 +36,7 @@ install -m 755 "$ROOT/start-model.sh" config/includes.chroot/usr/local/libexec/x
 install -m 644 "$ROOT/xorriso-volumes.service" config/includes.chroot/etc/systemd/system/xorriso-volumes.service
 install -m 644 "$ROOT/xorriso-model.service" config/includes.chroot/etc/systemd/system/xorriso-model.service
 chmod +x config/hooks/normal/020-xorriso-user.hook.chroot
+chmod +x config/hooks/normal/030-install-opencode.hook.chroot
 # Ubuntu 24.04 live-build ships old Syslinux symlinks incompatible with Debian 13 paths.
 # Ship ordinary, matched Ubuntu Syslinux v6 BIOS files in a local bootloader template.
 # The Debian guest remains the full target OS; these are only BIOS ISO boot records.
