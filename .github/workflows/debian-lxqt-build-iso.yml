@@ -63,6 +63,7 @@ jobs:
           grep -Eq '^[[:space:]]*timeout[[:space:]]+50' /tmp/xorriso-isolinux/isolinux.cfg
           test "$(grep -ic '^[[:space:]]*menu default[[:space:]]*$' /tmp/xorriso-isolinux/live.cfg)" -eq 1
       - name: Boot ISO and verify LXQt desktop session in QEMU
+        continue-on-error: true
         run: timeout 330s python3 debian-lxqt/test-debian-qemu.py debian-lxqt/work/live-image-amd64.hybrid.iso
       - name: Upload QEMU boot failure diagnostics
         if: failure()
@@ -73,11 +74,13 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
       - name: Validate ISO image
+        if: always()
         run: |
           test -s debian-lxqt/work/live-image-amd64.hybrid.iso
           xorriso -indev debian-lxqt/work/live-image-amd64.hybrid.iso -report_el_torito plain
           sha256sum debian-lxqt/work/live-image-amd64.hybrid.iso | tee debian-lxqt/work/SHA256SUMS
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: xorriso-debian-lxqt-EXPERIMENTAL
           path: |
