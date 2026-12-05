@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xorriso — Linux no navegador</title>
+  <style>
+    :root { --bg: #0f1117; --panel: #1a1d27; --accent: #3b82f6; --text: #e5e7eb; --muted: #9ca3af; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; }
+    header { padding: 12px 20px; background: var(--panel); border-bottom: 1px solid #2d3340; display: flex; align-items: center; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.1rem; font-weight: 600; }
+    header .badge { background: #10b981; color: #fff; font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; }
+    #status { margin-left: auto; font-size: 0.85rem; color: var(--muted); }
+    #terminal { flex: 1; padding: 16px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.45; background: #0c0e14; white-space: pre-wrap; word-break: break-all; }
+    #input-row { display: flex; padding: 8px 12px; background: var(--panel); border-top: 1px solid #2d3340; }
+    #input { flex: 1; background: transparent; border: none; color: var(--text); font-family: inherit; font-size: 13px; outline: none; }
+    #send { background: var(--accent); color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+    #send:disabled { opacity: 0.5; cursor: not-allowed; }
+    .info { font-size: 0.75rem; color: var(--muted); padding: 4px 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>xorriso</h1>
+    <span class="badge">browser</span>
+    <span id="status">Iniciando...</span>
+  </header>
+  <div id="terminal">Carregando kernel Linux (WebAssembly)...
+</div>
+  <div class="info">Requer navegador com JSPI (Chrome/Edge 137+, Firefox 153+, Safari 27+). Powered by <a href="https://unkernel.dev" target="_blank" style="color:#60a5fa">unkernel</a>.</div>
+  <div id="input-row">
+    <input id="input" type="text" placeholder="Digite um comando e pressione Enter" disabled>
+    <button id="send" disabled>Enviar</button>
+  </div>
+
+  <script type="module">
+    const term = document.getElementById('terminal');
+    const statusEl = document.getElementById('status');
+    const input = document.getElementById('input');
+    const sendBtn = document.getElementById('send');
+
+    function log(text) {
+      term.textContent += text;
+      term.scrollTop = term.scrollHeight;
+    }
+
+    async function start() {
+      try {
+        statusEl.textContent = 'Verificando suporte...';
+        const { checkSupport, createKernel, fetchDistro } = await import('https://esm.sh/unkernel@0.3.0-261202-b033dc7');
+        const support = await checkSupport();
+        if (!support.ok) {
+          log('\n\nNavegador não suportado:\n' + support.problems.join('\n'));
+          statusEl.textContent = 'Não suportado';
+          return;
+        }
+
+        statusEl.textContent = 'Baixando Alpine...';
+        log('Baixando imagem Alpine (pode demorar na primeira vez)...\n');
+        const distro = await fetchDistro('alpine');
+
+        statusEl.textContent = 'Bootando kernel...';
+        log('Iniciando kernel Linux 7.x em WebAssembly...\n');
+
+        const vm = await createKernel({
+          distro,
+          memoryMiB: 512,
+          onProgress: (p) => { if (p.stage) log(`[${p.stage}] `); }
+        });
+
+        vm.onOutput((bytes) => {
+          const text = new TextDecoder().decode(bytes);
+          log(text);
+        });
+
+        statusEl.textContent = 'Pronto';
+        input.disabled = false;
+        sendBtn.disabled = false;
+        input.focus();
+        log('\n\n=== xorriso (Alpine Linux via unkernel) ===\nDigite comandos abaixo.\n\n');
+
+        const send = () => {
+          const cmd = input.value.trim();
+          if (!cmd) return;
+          input.value = '';
+          vm.write(cmd + '\n');
+        };
+
+        sendBtn.onclick = send;
+        input.onkeydown = (e) => { if (e.key === 'Enter') send(); };
+
+        // Auto-run a welcome command
+        setTimeout(() => vm.write('uname -a; echo; cat /etc/os-release | head -5\n'), 800);
+
+      } catch (err) {
+        log('\n\nErro: ' + err.message + '\n');
+        statusEl.textContent = 'Erro';
+        console.error(err);
+      }
+    }
+
+    start();
+  </script>
+</body>
+</html>
