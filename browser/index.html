@@ -28,7 +28,7 @@
   </header>
   <div id="terminal">Carregando kernel Linux (WebAssembly)...
 </div>
-  <div class="info">Requer navegador com JSPI (Chrome/Edge 137+, Firefox 153+, Safari 27+). Powered by <a href="https://unkernel.dev" target="_blank" style="color:#60a5fa">unkernel</a>.</div>
+  <div class="info">Requer navegador com JSPI (Chrome/Edge 137+, Firefox 153+, Safari 27+). Alpine Linux via <a href="https://unkernel.dev" target="_blank" style="color:#60a5fa">unkernel</a>.</div>
   <div id="input-row">
     <input id="input" type="text" placeholder="Digite um comando e pressione Enter" disabled>
     <button id="send" disabled>Enviar</button>
@@ -48,7 +48,7 @@
     async function start() {
       try {
         statusEl.textContent = 'Verificando suporte...';
-        const { checkSupport, createKernel, fetchDistro } = await import('https://esm.sh/unkernel@0.3.0-261202-b033dc7');
+        const { checkSupport, createKernel } = await import('https://esm.sh/unkernel@0.3.0-261202-b033dc7');
         const support = await checkSupport();
         if (!support.ok) {
           log('\n\nNavegador não suportado:\n' + support.problems.join('\n'));
@@ -56,15 +56,17 @@
           return;
         }
 
-        statusEl.textContent = 'Baixando Alpine...';
-        log('Baixando imagem Alpine (pode demorar na primeira vez)...\n');
-        const distro = await fetchDistro('alpine');
+        statusEl.textContent = 'Carregando Alpine...';
+        log('Usando imagem Alpine oficial do unkernel...\n');
+
+        // URL direta da imagem Alpine do release oficial
+        const alpineUrl = 'https://github.com/pithings/unkernel/releases/download/v0.3.0-261202-b033dc7/alpine.erofs';
 
         statusEl.textContent = 'Bootando kernel...';
         log('Iniciando kernel Linux 7.x em WebAssembly...\n');
 
         const vm = await createKernel({
-          distro,
+          distro: alpineUrl,
           memoryMiB: 512,
           onProgress: (p) => { if (p.stage) log(`[${p.stage}] `); }
         });
@@ -78,7 +80,7 @@
         input.disabled = false;
         sendBtn.disabled = false;
         input.focus();
-        log('\n\n=== xorriso (Alpine Linux via unkernel) ===\nDigite comandos abaixo.\n\n');
+        log('\n\n=== xorriso (Alpine Linux via unkernel) ===\nDigite comandos abaixo. Ex: uname -a, apk update, ls /\n\n');
 
         const send = () => {
           const cmd = input.value.trim();
@@ -90,8 +92,7 @@
         sendBtn.onclick = send;
         input.onkeydown = (e) => { if (e.key === 'Enter') send(); };
 
-        // Auto-run a welcome command
-        setTimeout(() => vm.write('uname -a; echo; cat /etc/os-release | head -5\n'), 800);
+        setTimeout(() => vm.write('uname -a; echo; cat /etc/os-release\n'), 1200);
 
       } catch (err) {
         log('\n\nErro: ' + err.message + '\n');
