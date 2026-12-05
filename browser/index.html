@@ -28,7 +28,7 @@
   </header>
   <div id="terminal">Carregando kernel Linux (WebAssembly)...
 </div>
-  <div class="info">Requer navegador com JSPI (Chrome/Edge 137+, Firefox 153+, Safari 27+). Powered by <a href="https://unkernel.dev" target="_blank" style="color:#60a5fa">unkernel</a>. v2-base</div>
+  <div class="info">Requer navegador com JSPI (Chrome/Edge 137+, Firefox 153+, Safari 27+). Powered by <a href="https://unkernel.dev" target="_blank" style="color:#60a5fa">unkernel</a>. v3</div>
   <div id="input-row">
     <input id="input" type="text" placeholder="Digite um comando e pressione Enter" disabled>
     <button id="send" disabled>Enviar</button>
@@ -40,9 +40,19 @@
     const input = document.getElementById('input');
     const sendBtn = document.getElementById('send');
 
+    // Remove ANSI escape codes for clean output
+    function stripAnsi(str) {
+      return str.replace(/\x1B\[[0-9;]*[A-Za-z]/g, '')
+                .replace(/\x1B\][^\x07]*\x07/g, '')
+                .replace(/\x1B\[[?][0-9;]*[A-Za-z]/g, '');
+    }
+
     function log(text) {
-      term.textContent += text;
-      term.scrollTop = term.scrollHeight;
+      const clean = stripAnsi(text);
+      if (clean) {
+        term.textContent += clean;
+        term.scrollTop = term.scrollHeight;
+      }
     }
 
     async function start() {
@@ -57,9 +67,8 @@
         }
 
         statusEl.textContent = 'Bootando kernel...';
-        log('Iniciando kernel Linux 7.x (shell base busybox)...\n');
+        log('Iniciando kernel Linux 7.x (shell base)...\n');
 
-        // Boot sem distro = shell base (busybox). Não precisa de imagem externa.
         const vm = await createKernel({
           memoryMiB: 512,
           onProgress: (p) => { if (p.stage) log(`[${p.stage}] `); }
@@ -74,19 +83,23 @@
         input.disabled = false;
         sendBtn.disabled = false;
         input.focus();
-        log('\n\n=== xorriso (Linux base via unkernel) ===\nShell busybox pronto. Digite comandos: uname -a, ls, help\n\n');
+        log('\n\n=== xorriso pronto ===\nDigite comandos abaixo (ex: uname -a, ls, cat /proc/version)\n\n');
 
         const send = () => {
           const cmd = input.value.trim();
           if (!cmd) return;
           input.value = '';
+          log('$ ' + cmd + '\n');
           vm.write(cmd + '\n');
         };
 
         sendBtn.onclick = send;
         input.onkeydown = (e) => { if (e.key === 'Enter') send(); };
 
-        setTimeout(() => vm.write('uname -a; echo; ls /\n'), 800);
+        setTimeout(() => {
+          log('$ uname -a\n');
+          vm.write('uname -a\n');
+        }, 1000);
 
       } catch (err) {
         log('\n\nErro: ' + err.message + '\n');
